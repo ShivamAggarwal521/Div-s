@@ -1,5 +1,6 @@
 import { motion } from "framer-motion"
 import { Heart, MoveRight } from "lucide-react"
+import { useState, useEffect } from "react"
 
 const compliments = [
   "You look adorable",
@@ -9,22 +10,58 @@ const compliments = [
   "You make everything feel more special to me",
 ]
 
-function Card({ text }) {
+function Card({ text, index, onHeartClick, showTooltip }) {
+  const [isRevealed, setIsRevealed] = useState(false)
+
+  const handleClick = () => {
+    setIsRevealed(!isRevealed)
+    onHeartClick() // Hide tooltip when any heart is clicked
+  }
 
   return (
     <motion.div
       initial={{ opacity: 0 }}
       animate={{ opacity: 1, }}
-      transition={{ delay: .5 }}
-      className="relative px-4 py-3 rounded-2xl bg-white/5 border border-pink-500/15 text-foreground text-sm md:text-base shadow-[0_0_20px_rgba(0,0,0,0.25)] backdrop-blur-md overflow-hidden"
+      transition={{ delay: .5 + index * 0.1 }}
+      className="relative px-4 py-3 rounded-2xl bg-white/5 border border-pink-500/15 text-foreground text-sm md:text-base shadow-[0_0_20px_rgba(0,0,0,0.25)] backdrop-blur-md overflow-hidden flex items-center gap-3"
     >
+      {/* Tooltip bubble - positioned near the heart */}
+      {showTooltip && (
+        <motion.div
+          initial={{ opacity: 0, scale: 0.8, x: -10 }}
+          animate={{ opacity: 1, scale: 1, x: 0 }}
+          exit={{ opacity: 0, scale: 0.8, x: -10 }}
+          transition={{ delay: 1.5, duration: 0.4 }}
+          className="absolute left-12 top-1/2 transform -translate-y-1/2 z-20"
+        >
+          <div className="bg-pink-500/90 text-white px-3 py-2 rounded-lg text-xs font-medium shadow-lg backdrop-blur-sm whitespace-nowrap">
+            Click on heart to reveal
+            {/* Arrow pointing left to the heart */}
+            <div className="absolute left-0 top-1/2 transform -translate-x-full -translate-y-1/2 w-0 h-0 border-t-4 border-b-4 border-r-4 border-transparent border-r-pink-500/90"></div>
+          </div>
+        </motion.div>
+      )}
+
+      {/* Heart icon */}
+      <motion.button
+        onClick={handleClick}
+        className="flex-shrink-0 w-8 h-8 rounded-full bg-pink-500/20 border border-pink-400/30 flex items-center justify-center hover:bg-pink-500/30 transition-colors relative z-10"
+        whileHover={{ scale: 1.1 }}
+        whileTap={{ scale: 0.95 }}
+      >
+        <Heart 
+          className={`w-4 h-4 transition-colors ${
+            isRevealed ? 'text-pink-400 fill-pink-400' : 'text-pink-300'
+          }`} 
+        />
+      </motion.button>
 
       {/* text */}
       <motion.p
         transition={{ duration: 0.35 }}
-        className="h-5 md:h-6 text-nowrap overflow-x-scroll"
+        className="h-5 md:h-6 text-nowrap overflow-x-scroll flex-1"
       >
-        {text}
+        {isRevealed ? text : '• • • • • • • • • • • • • • • •'}
       </motion.p>
     </motion.div>
   )
@@ -32,6 +69,20 @@ function Card({ text }) {
 
 
 export default function ComplimentsScreen({ onNext }) {
+  const [showTooltip, setShowTooltip] = useState(true)
+
+  // Hide tooltip after 3 seconds or when any heart is clicked
+  useEffect(() => {
+    const timer = setTimeout(() => {
+      setShowTooltip(false)
+    }, 3000)
+
+    return () => clearTimeout(timer)
+  }, [])
+
+  const handleHeartClick = () => {
+    setShowTooltip(false)
+  }
 
   return (
     <motion.div
@@ -70,6 +121,8 @@ export default function ComplimentsScreen({ onNext }) {
               key={index}
               text={line}
               index={index}
+              onHeartClick={handleHeartClick}
+              showTooltip={showTooltip && index === 0} // Only show on first card
             />
           ))}
         </motion.div>

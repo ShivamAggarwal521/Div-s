@@ -37,7 +37,7 @@ export default function Home() {
         </AnimatePresence>
       </div>
 
-      {/* Watermark */}
+      {/* Watermark
       <motion.div
         initial={{ x: 100, opacity: 0 }}
         animate={{ x: 0, opacity: 1 }}
@@ -46,7 +46,7 @@ export default function Home() {
         }}
         className="fixed bottom-4 right-4 text-sm text-white/40 pointer-events-none z-50 font-light">
         @anujbuilds
-      </motion.div>
+      </motion.div> */}
     </div>
   );
-}
+} 
